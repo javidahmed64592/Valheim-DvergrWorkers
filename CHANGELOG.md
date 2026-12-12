@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Moving a bed:** a worker whose bed is moved (for example with BetterHammer's move) now lives, works and wanders around the bed's new spot within a second, instead of around where the bed used to be.
+
 ## 0.17.0
 
 - **Safer after game updates:** if an update breaks part of the mod (such as workers keeping still while they work, their hover text, or finding one kind of machine, fire, log or stump), only that part turns off and the log says which, in one line; the other workers carry on. If the workers themselves breaks, the whole mod turns off cleanly instead of throwing errors.

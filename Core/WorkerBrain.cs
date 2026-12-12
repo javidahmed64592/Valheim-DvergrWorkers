@@ -51,6 +51,10 @@ public abstract class WorkerBrain : MonoBehaviour, Interactable
     private bool _threatened;
     private string _threatSource = "";
     private bool _hasHome;
+
+    /// <summary>Seconds between checks that the worker's bed is still where its home is.</summary>
+    private const float HomeCheckInterval = 1f;
+    private float _homeCheckTimer;
     private string _status = "";
 
     internal abstract WorkerRole Role { get; }
@@ -307,6 +311,8 @@ public abstract class WorkerBrain : MonoBehaviour, Interactable
         {
             return false;
         }
+
+        FollowMovedBed(dt);
 
         BackgroundWork(dt);
 
@@ -627,6 +633,33 @@ public abstract class WorkerBrain : MonoBehaviour, Interactable
         {
             ai.m_targetCreature = null;
         }
+    }
+
+    /// <summary>
+    /// Keeps the worker's home on its bed. The home is saved as a position, and moving the bed (BetterHammer's move
+    /// makes a new bed with the old one's data, the bed id included) would otherwise leave the worker living, working
+    /// and wandering around the spot the bed used to be.
+    /// </summary>
+    private void FollowMovedBed(float dt)
+    {
+        _homeCheckTimer -= dt;
+        if (_homeCheckTimer > 0f)
+        {
+            return;
+        }
+        _homeCheckTimer = HomeCheckInterval;
+
+        WorkerBed bed = WorkerBed.FindLoaded(BedId);
+        if (bed == null || (bed.transform.position - Home).sqrMagnitude < 0.01f)
+        {
+            return;
+        }
+
+        ZDO zdo = Nview.GetZDO();
+        zdo.Set(WorkerBed.HomeKey, bed.transform.position);
+        zdo.Set(ZDOVars.s_spawnPoint, bed.transform.position);
+        ApplyHome();
+        DvergrWorkersPlugin.Log.LogInfo(Role.Title + " Dvergr's bed moved; its home is now " + bed.transform.position);
     }
 
     /// <summary>
