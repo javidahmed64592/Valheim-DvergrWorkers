@@ -55,6 +55,13 @@ public abstract class WorkerBrain : MonoBehaviour, Interactable
     /// <summary>Seconds between checks that the worker's bed is still where its home is.</summary>
     private const float HomeCheckInterval = 1f;
     private float _homeCheckTimer;
+
+    /// <summary>When the bed last moved, while the idle worker is still to walk over to it; -1 otherwise.</summary>
+    private float _bedMovedAt = -1f;
+
+    /// <summary>How close to its moved bed the worker walks, and how long it tries.</summary>
+    private const float MovedBedArrival = 3f;
+    private const float MovedBedWalkSeconds = 30f;
     private string _status = "";
 
     internal abstract WorkerRole Role { get; }
@@ -509,7 +516,7 @@ public abstract class WorkerBrain : MonoBehaviour, Interactable
     /// <summary>Between rounds: head back if pushed out of the radius, otherwise stroll about. The vanilla idle AI never runs.</summary>
     private bool Idle(float dt)
     {
-        return Leash(dt) || Wander.Update(dt, Home);
+        return Leash(dt) || GoToMovedBed(dt) || Wander.Update(dt, Home);
     }
 
     /// <summary>Distance from a point to the closest other loaded worker (so idle workers do not huddle).</summary>
@@ -524,6 +531,28 @@ public abstract class WorkerBrain : MonoBehaviour, Interactable
             }
         }
         return nearest;
+    }
+
+    /// <summary>
+    /// After its bed moved, an idle worker walks straight over to it instead of strolling about the old spot until its
+    /// next round. Gives up after <see cref="MovedBedWalkSeconds"/> if it can't get there, and carries on as usual.
+    /// </summary>
+    private bool GoToMovedBed(float dt)
+    {
+        if (_bedMovedAt < 0f)
+        {
+            return false;
+        }
+
+        if (Utils.DistanceXZ(transform.position, Home) <= MovedBedArrival || Time.time - _bedMovedAt > MovedBedWalkSeconds)
+        {
+            _bedMovedAt = -1f;
+            return false;
+        }
+
+        SetStatus("$dw_status_heading_back_to_bed");
+        _ = Ai.MoveTo(dt, Home, MovedBedArrival * 0.5f, false);
+        return true;
     }
 
     /// <summary>Keeps the idle worker inside its radius even if something pushed it out.</summary>
@@ -659,6 +688,7 @@ public abstract class WorkerBrain : MonoBehaviour, Interactable
         zdo.Set(WorkerBed.HomeKey, bed.transform.position);
         zdo.Set(ZDOVars.s_spawnPoint, bed.transform.position);
         ApplyHome();
+        _bedMovedAt = Time.time;
         DvergrWorkersPlugin.Log.LogInfo(Role.Title + " Dvergr's bed moved; its home is now " + bed.transform.position);
     }
 
