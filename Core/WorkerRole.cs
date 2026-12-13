@@ -85,27 +85,24 @@ internal sealed class WorkerRole
 
 internal static class WorkerRoles
 {
-    public static readonly WorkerRole Repair = new()
+    public static readonly WorkerRole Barley = new()
     {
-        Name = "Repair",
-        BrainType = typeof(RepairWorker),
-        ToolPrefab = "Hammer",
-        DefaultReach = 6f,
+        Name = "Barley",
+        BrainType = typeof(BarleyWorker),
+        Chests = ChestUse.Both,
+        Produces = ["$item_barleyflour"],
+        DefaultInterval = 60f,
+        DefaultReach = 3f,
     };
 
-    public static readonly WorkerRole Woodcutter = new()
+    public static readonly WorkerRole Beekeeper = new()
     {
-        Name = "Woodcutter",
-        BrainType = typeof(WoodcutterWorker),
-        ToolPrefab = "AxeIron",
+        Name = "Beekeeper",
+        BrainType = typeof(BeekeeperWorker),
         Chests = ChestUse.Output,
-        Produces =
-        [
-            "$item_wood", "$item_finewood", "$item_corewood", "$item_elderbark", "$item_yggdrasilwood",
-            "$item_resin", "$item_feathers",
-        ],
-        DefaultInterval = 90f,
-        DefaultReach = 2.5f,
+        Produces = ["$item_honey"],
+        DefaultInterval = 300f,
+        DefaultReach = 3f,
     };
 
     public static readonly WorkerRole Blacksmith = new()
@@ -122,12 +119,12 @@ internal static class WorkerRoles
         DefaultReach = 3f,
     };
 
-    public static readonly WorkerRole Refueler = new()
+    public static readonly WorkerRole Eitr = new()
     {
-        Name = "Refueler",
-        BrainType = typeof(RefuelerWorker),
-        ToolPrefab = "Lantern",
-        Chests = ChestUse.Input,
+        Name = "Eitr",
+        BrainType = typeof(EitrWorker),
+        Chests = ChestUse.Both,
+        Produces = ["$item_eitr"],
         DefaultInterval = 60f,
         DefaultReach = 3f,
     };
@@ -147,43 +144,12 @@ internal static class WorkerRoles
         DefaultReach = 2.5f,
     };
 
-    public static readonly WorkerRole TreeFarmer = new()
-    {
-        Name = "TreeFarmer",
-        DisplayName = "Tree Farmer",
-        BrainType = typeof(TreeFarmerWorker),
-        ToolPrefab = "Cultivator",
-        Chests = ChestUse.Input,
-        DefaultInterval = 180f,
-        DefaultReach = 2.5f,
-    };
-
-    public static readonly WorkerRole Barley = new()
-    {
-        Name = "Barley",
-        BrainType = typeof(BarleyWorker),
-        Chests = ChestUse.Both,
-        Produces = ["$item_barleyflour"],
-        DefaultInterval = 60f,
-        DefaultReach = 3f,
-    };
-
     public static readonly WorkerRole Flax = new()
     {
         Name = "Flax",
         BrainType = typeof(FlaxWorker),
         Chests = ChestUse.Both,
         Produces = ["$item_linenthread"],
-        DefaultInterval = 60f,
-        DefaultReach = 3f,
-    };
-
-    public static readonly WorkerRole Eitr = new()
-    {
-        Name = "Eitr",
-        BrainType = typeof(EitrWorker),
-        Chests = ChestUse.Both,
-        Produces = ["$item_eitr"],
         DefaultInterval = 60f,
         DefaultReach = 3f,
     };
@@ -207,18 +173,52 @@ internal static class WorkerRoles
         DefaultReach = 3f,
     };
 
-    public static readonly WorkerRole Beekeeper = new()
+    public static readonly WorkerRole Refueler = new()
     {
-        Name = "Beekeeper",
-        BrainType = typeof(BeekeeperWorker),
-        Chests = ChestUse.Output,
-        Produces = ["$item_honey"],
-        DefaultInterval = 300f,
+        Name = "Refueler",
+        BrainType = typeof(RefuelerWorker),
+        ToolPrefab = "Lantern",
+        Chests = ChestUse.Input,
+        DefaultInterval = 60f,
         DefaultReach = 3f,
     };
 
+    public static readonly WorkerRole Repair = new()
+    {
+        Name = "Repair",
+        BrainType = typeof(RepairWorker),
+        ToolPrefab = "Hammer",
+        DefaultReach = 6f,
+    };
+
+    public static readonly WorkerRole TreeFarmer = new()
+    {
+        Name = "TreeFarmer",
+        DisplayName = "Tree Farmer",
+        BrainType = typeof(TreeFarmerWorker),
+        ToolPrefab = "Cultivator",
+        Chests = ChestUse.Input,
+        DefaultInterval = 180f,
+        DefaultReach = 2.5f,
+    };
+
+    public static readonly WorkerRole Woodcutter = new()
+    {
+        Name = "Woodcutter",
+        BrainType = typeof(WoodcutterWorker),
+        ToolPrefab = "AxeIron",
+        Chests = ChestUse.Output,
+        Produces =
+        [
+            "$item_wood", "$item_finewood", "$item_corewood", "$item_elderbark", "$item_yggdrasilwood",
+            "$item_resin", "$item_feathers",
+        ],
+        DefaultInterval = 90f,
+        DefaultReach = 2.5f,
+    };
+
     public static readonly IReadOnlyList<WorkerRole> All =
-        [Repair, Woodcutter, Blacksmith, Refueler, Farmer, TreeFarmer, Barley, Flax, Eitr, Frost, Mead, Beekeeper];
+        [Barley, Beekeeper, Blacksmith, Eitr, Farmer, Flax, Frost, Mead, Refueler, Repair, TreeFarmer, Woodcutter];
 
     /// <summary>True if a worker role that makes this item has a bed within <paramref name="radius"/> of the point.</summary>
     public static bool IsProducedNearby(string sharedName, Vector3 point, float radius)
