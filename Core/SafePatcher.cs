@@ -369,8 +369,8 @@ internal static class SafePatcher
 
     private static IEnumerable<MethodInfo> OurPatches(MethodBase original)
     {
-        HarmonyLib.Patches info = Harmony.GetPatchInfo(original);
-        return info == null
+        // Not naming the type: `Patches` would clash with the mod's own Patches namespace.
+        return Harmony.GetPatchInfo(original) is not { } info
             ? []
             : info.Prefixes.Concat(info.Postfixes).Concat(info.Transpilers).Concat(info.Finalizers)
                 .Where(patch => patch.owner == _harmony.Id)
@@ -381,6 +381,11 @@ internal static class SafePatcher
     {
         foreach (MethodBase original in _harmony.GetPatchedMethods().ToList())
         {
+            if (WrappedByJotunn(original))
+            {
+                continue;
+            }
+
             try
             {
                 _ = _harmony.Patch(original, finalizer: new HarmonyMethod(GuardMethod));
@@ -391,6 +396,18 @@ internal static class SafePatcher
                     Describe(e) + "); a game update that breaks it will show up as errors instead.");
             }
         }
+    }
+
+    /// <summary>
+    /// Methods whose patches Jotunn's ModQuery patches in turn, to see which mod added which prefabs. The guard is one
+    /// method shared by every patched method, so if it were put on one of these, Jotunn's bookkeeping would run (and
+    /// allocate) on every call of every method this mod patches, enough to drop the game to a few frames a second.
+    /// </summary>
+    private static bool WrappedByJotunn(MethodBase method)
+    {
+        return (method.DeclaringType == typeof(ObjectDB)
+                && method.Name is nameof(ObjectDB.Awake) or nameof(ObjectDB.CopyOtherDB) or nameof(ObjectDB.UpdateRegisters))
+            || (method.DeclaringType == typeof(ZNetScene) && method.Name == nameof(ZNetScene.Awake));
     }
 
     /// <summary>Harmony finalizer on every patched method. Returning null swallows the exception.</summary>

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.0
 
 - **Settings apply live:** saving the config file applies the changes straight away, in game or on a server, without a restart. On a server, synced settings reach every player. The log lists the settings that changed. A worker's inventory size still changes when the game restarts, and the log says so.
 
