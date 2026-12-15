@@ -41,6 +41,8 @@ public class DvergrWorkersPlugin : BaseUnityPlugin
 
         // Fires at the main menu once vanilla prefabs can be cloned.
         PrefabManager.OnVanillaPrefabsAvailable += RegisterPrefabs;
+
+        ConfigReload.Watch(this, Logger);
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Unity message")]
@@ -56,6 +58,7 @@ public class DvergrWorkersPlugin : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        ConfigReload.Stop();
         WorkerFinder.Stop();
         _harmony?.UnpatchSelf();
     }
@@ -183,5 +186,10 @@ internal static class WorkerConfig
             Synced("How many standing trees a woodcutter fells per round.", new AcceptableValueRange<int>(1, 20)));
         StumpsPerRound = config.Bind(WorkerRoles.Woodcutter.Name, "StumpsPerRound", 10,
             Synced("How many leftover tree stumps a woodcutter clears per round. 0 leaves stumps alone.", new AcceptableValueRange<int>(0, 50)));
+
+        JobRadius.SettingChanged += (_, _) => WorkerBrain.ApplyJobRadius();
+
+        // A worker's inventory is sized when it loads; resizing a full one in place could leave items outside it.
+        ConfigReload.NeedsRestart(InventoryWidth, InventoryHeight);
     }
 }

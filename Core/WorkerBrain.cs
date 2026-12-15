@@ -220,6 +220,18 @@ public abstract class WorkerBrain : MonoBehaviour, Interactable
         Ai.m_randomMoveRange = WorkerConfig.JobRadius.Value;
     }
 
+    /// <summary>Gives every loaded worker the configured job radius for vanilla's idle wandering.</summary>
+    internal static void ApplyJobRadius()
+    {
+        foreach (WorkerBrain brain in Instances.Values)
+        {
+            if (brain != null && brain._hasHome)
+            {
+                brain.Ai.m_randomMoveRange = WorkerConfig.JobRadius.Value;
+            }
+        }
+    }
+
     // ------------------------------------------------------------ main loop
 
     /// <summary>A worker's update taking longer than this (milliseconds) is reported in the log as a hitch.</summary>

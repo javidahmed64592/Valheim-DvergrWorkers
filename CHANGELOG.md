@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Settings apply live:** saving the config file applies the changes straight away, in game or on a server, without a restart. On a server, synced settings reach every player. The log lists the settings that changed. A worker's inventory size still changes when the game restarts, and the log says so.
+
 ## 0.17.1
 
 - **Alphabetical order:** the worker beds in the build menu, the config sections and the README's worker lists are now in alphabetical order (Barley to Woodcutter), so a role is easy to find.
